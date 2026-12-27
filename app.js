@@ -371,7 +371,11 @@ function setSelectedUnit(unitId) {
 }
 
 function moveUnitInSide(side, row, col) {
-  if (isRunning) return;
+  // シミュレーション開始前のみ配置変更を許可
+  if (isRunning) {
+    addLog("シミュレーション実行中は配置を変更できません。");
+    return;
+  }
   setSelectedUnit(side);
   const unit = units[side];
   if (unit.row === row && unit.col === col) return;
