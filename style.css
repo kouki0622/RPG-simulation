@@ -6,8 +6,8 @@ body {
   margin: 0;
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-  background: #14171d;
-  color: #e6ebf2;
+  background: #f2f6f0;
+  color: #2c3e2e;
 }
 
 header {
@@ -17,12 +17,13 @@ header {
 
 h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
+  color: #2d4c32;
 }
 
 .subtitle {
   margin: 4px 0 0;
-  color: #9aa4b2;
+  color: #5c705e;
   font-size: 0.9rem;
 }
 
@@ -41,10 +42,11 @@ h1 {
 }
 
 .panel {
-  background: #1d222b;
-  border: 1px solid #2e3645;
-  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #d5e2d3;
+  border-radius: 12px;
   padding: 16px;
+  box-shadow: 0 2px 8px rgba(45, 76, 50, 0.06);
 }
 
 .controls {
@@ -63,42 +65,46 @@ h1 {
   flex-wrap: wrap;
   gap: 6px;
   font-size: 0.88rem;
+  color: #3f5441;
 }
 
 .btn {
   padding: 6px 12px;
-  border: 1px solid #3c4659;
-  border-radius: 6px;
-  background: #272e3a;
-  color: #e6ebf2;
+  border: 1px solid #c3d4c0;
+  border-radius: 7px;
+  background: #f6faf5;
+  color: #2f4632;
   cursor: pointer;
   font-size: 0.84rem;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .btn:hover {
-  background: #323b4b;
+  background: #e6efe4;
+  border-color: #9eb89b;
 }
 
 .btn.primary {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #fff;
+  background: #4e8c5a;
+  border-color: #4e8c5a;
+  color: #ffffff;
   font-weight: bold;
 }
 
 .btn.primary:hover {
-  background: #15803d;
+  background: #3f764a;
+  border-color: #3f764a;
 }
 
 .btn.active {
-  background: #3b82f6;
-  border-color: #3b82f6;
-  color: #fff;
+  background: #6da377;
+  border-color: #5b9065;
+  color: #ffffff;
   font-weight: bold;
 }
 
 .btn.secondary {
-  background: transparent;
+  background: #ffffff;
 }
 
 .btn.small {
@@ -106,14 +112,14 @@ h1 {
   font-size: 0.78rem;
 }
 
-/* 対向 3x5 + 3x5（全体で6行相当の縦幅・対向構造） */
+/* 対向 3x5 + 3x5（森のフィールド） */
 .arena {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #151921;
-  border: 1px solid #2b3342;
-  border-radius: 10px;
+  background: #e7efe4;
+  border: 1px solid #c9d9c5;
+  border-radius: 12px;
   padding: 12px;
 }
 
@@ -121,19 +127,19 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #2c3545;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #cad8c7;
 }
 
 .side-block.hero-side {
-  background: rgba(37, 99, 235, 0.08);
-  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(110, 163, 119, 0.14);
+  border-color: rgba(88, 138, 97, 0.38);
 }
 
 .side-block.enemy-side {
-  background: rgba(220, 38, 38, 0.08);
-  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(196, 132, 112, 0.13);
+  border-color: rgba(181, 115, 95, 0.38);
 }
 
 .side-header {
@@ -147,34 +153,34 @@ h1 {
 .side-badge {
   font-size: 0.78rem;
   font-weight: bold;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: 999px;
 }
 
 .side-badge.hero {
-  background: #1d4ed8;
-  color: #eff6ff;
+  background: #4e8c5a;
+  color: #f4faf4;
 }
 
 .side-badge.enemy {
-  background: #b91c1c;
-  color: #fef2f2;
+  background: #b86f58;
+  color: #fdf6f3;
 }
 
 .side-note {
-  font-size: 0.74rem;
-  color: #9aa4b2;
+  font-size: 0.75rem;
+  color: #536655;
 }
 
 .arena-divider {
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.25em;
-  color: #cbd5e1;
-  background: #232a37;
+  letter-spacing: 0.28em;
+  color: #46614a;
+  background: #d9e5d6;
   border-radius: 6px;
-  padding: 3px 0;
+  padding: 4px 0;
 }
 
 /* 5列 × 3行 */
@@ -188,42 +194,46 @@ h1 {
   position: relative;
   aspect-ratio: 4 / 3;
   min-height: 66px;
-  background: #252b36;
-  border: 2px solid #343d4d;
-  border-radius: 7px;
+  background: #f9fbf8;
+  border: 2px solid #d1dfd0;
+  border-radius: 8px;
   padding: 5px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: border-color 0.15s, transform 0.1s;
+  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
 .cell:hover {
-  border-color: #60a5fa;
+  border-color: #6da377;
   transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(45, 76, 50, 0.1);
 }
 
-.cell.mod-atk {
-  background: #2f2326;
-  border-color: #7c3f49;
-}
-
+/* 前衛（防御↑）：落ち着いた青緑・モストーン */
 .cell.mod-def {
-  background: #1f2b36;
-  border-color: #365a78;
+  background: #e9f3ee;
+  border-color: #8eb8a3;
+}
+
+/* 後衛（攻撃↑）：やわらかい木漏れ日アンバー */
+.cell.mod-atk {
+  background: #fbf3e4;
+  border-color: #d6b684;
 }
 
 .cell-coord {
   font-size: 0.64rem;
-  color: #9aa4b2;
+  color: #637565;
   text-align: left;
+  font-weight: 600;
 }
 
 .cell-mod {
   font-size: 0.64rem;
   line-height: 1.15;
-  color: #cbd5e1;
+  color: #495c4b;
   text-align: left;
 }
 
@@ -240,8 +250,8 @@ h1 {
   max-width: 82%;
   max-height: 92%;
   object-fit: contain;
-  border-radius: 5px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  border-radius: 6px;
+  filter: drop-shadow(0 2px 3px rgba(40, 60, 42, 0.25));
 }
 
 .unit-token img.flip-x {
@@ -249,41 +259,42 @@ h1 {
 }
 
 .unit-fallback {
-  padding: 3px 7px;
-  border-radius: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
   font-size: 0.74rem;
   font-weight: bold;
-  color: #fff;
+  color: #ffffff;
 }
 
 .unit-fallback.hero {
-  background: #2563eb;
+  background: #4e8c5a;
 }
 
 .unit-fallback.enemy {
-  background: #dc2626;
+  background: #b86f58;
 }
 
 .unit-info,
 .turn-order-info {
   margin-top: 10px;
   padding: 10px 12px;
-  background: #161a22;
+  background: #f5f9f3;
+  border: 1px solid #d9e5d6;
   border-radius: 8px;
   font-size: 0.84rem;
-  color: #cbd5e1;
+  color: #354b38;
   line-height: 1.5;
 }
 
 .turn-order-info {
-  border-left: 3px solid #16a34a;
+  border-left: 4px solid #4e8c5a;
 }
 
 /* ステータス設定エリア */
 .status-section {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #2e3645;
+  border-top: 1px solid #dbe6d8;
 }
 
 .status-header {
@@ -297,6 +308,7 @@ h1 {
 .status-header h2 {
   margin: 0;
   font-size: 1rem;
+  color: #2d4c32;
 }
 
 .status-grid {
@@ -312,9 +324,9 @@ h1 {
 }
 
 .status-card {
-  background: #161a22;
-  border: 1px solid #2b3342;
-  border-radius: 8px;
+  background: #f7faf6;
+  border: 1px solid #d4e1d1;
+  border-radius: 9px;
   padding: 12px;
 }
 
@@ -325,6 +337,7 @@ h1 {
   font-weight: bold;
   margin-bottom: 10px;
   font-size: 0.92rem;
+  color: #2d4c32;
 }
 
 .card-unit-title {
@@ -337,13 +350,14 @@ h1 {
   width: 24px;
   height: 24px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 5px;
+  border: 1px solid #cad8c7;
 }
 
 .hp-fixed {
   font-weight: normal;
   font-size: 0.78rem;
-  color: #93c5fd;
+  color: #467851;
 }
 
 .field-grid {
@@ -357,7 +371,7 @@ h1 {
   flex-direction: column;
   gap: 4px;
   font-size: 0.78rem;
-  color: #9aa4b2;
+  color: #566b58;
 }
 
 .field-grid label.full-span {
@@ -367,16 +381,17 @@ h1 {
 .field-grid input[type="number"] {
   width: 100%;
   padding: 6px 8px;
-  border: 1px solid #3c4659;
+  border: 1px solid #c5d5c2;
   border-radius: 6px;
-  background: #222834;
-  color: #e6ebf2;
+  background: #ffffff;
+  color: #2c3e2e;
   font-size: 0.9rem;
 }
 
 .field-grid input[type="number"]:focus {
   outline: none;
-  border-color: #60a5fa;
+  border-color: #5c9a68;
+  box-shadow: 0 0 0 2px rgba(92, 154, 104, 0.2);
 }
 
 /* ログ */
@@ -390,6 +405,7 @@ h1 {
 .log-header h2 {
   margin: 0;
   font-size: 1rem;
+  color: #2d4c32;
 }
 
 .log-list {
@@ -404,16 +420,18 @@ h1 {
 }
 
 .log-item {
-  background: #161a22;
-  border-left: 3px solid #3b82f6;
+  background: #f6faf4;
+  border: 1px solid #e1ebe0;
+  border-left: 3px solid #6da377;
   padding: 8px 10px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 0.84rem;
   line-height: 1.4;
+  color: #2f4331;
 }
 
 .log-item .log-time {
-  color: #7c8798;
+  color: #748976;
   font-size: 0.74rem;
   margin-right: 6px;
 }
