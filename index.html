@@ -3,33 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPG バトルサンドボックス（5ステータス・行動順）</title>
+  <title>RPG バトルサンドボックス（対向3×5盤面）</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>RPG バトルサンドボックス</h1>
-    <p class="subtitle">5列×3行のマス配置・打撃/斬撃ステータス設定（HP 1000固定）・行動順ログ</p>
+    <p class="subtitle">味方3×5・相手3×5の対向レイアウト（6×5相当）／打撃・斬撃ステータス／ログ出力</p>
   </header>
 
   <main class="layout">
-    <!-- 左：盤面・操作・ステータス設定 -->
+    <!-- 左：対向盤面・操作・ステータス設定 -->
     <section class="panel board-panel">
       <div class="controls">
         <div class="unit-selector">
-          <span>移動するキャラ：</span>
-          <button id="select-hero" class="btn active" data-unit="hero">味方</button>
-          <button id="select-enemy" class="btn" data-unit="enemy">敵</button>
+          <span>配置操作：</span>
+          <button id="select-hero" class="btn active" data-unit="hero">味方（hero.png）</button>
+          <button id="select-enemy" class="btn" data-unit="enemy">相手（enemy.png）</button>
         </div>
         <div class="action-buttons">
-          <button id="step-turn-btn" class="btn primary">1ターン進める（式未設定）</button>
+          <button id="step-turn-btn" class="btn primary">1ターン進める</button>
           <button id="reset-hp-btn" class="btn secondary">HPを1000に戻す</button>
           <button id="reset-btn" class="btn secondary">初期配置にリセット</button>
         </div>
       </div>
 
-      <!-- 5列×3行のグリッド -->
-      <div id="grid" class="grid"></div>
+      <!-- 味方3×5 と 相手3×5 が向かい合うレイアウト -->
+      <div class="arena">
+        <div class="side-block hero-side">
+          <div class="side-header">
+            <span class="side-badge hero">味方エリア（3×5）</span>
+            <span class="side-note">左＝前衛（耐久↑）／右＝後衛（火力↑）</span>
+          </div>
+          <div id="hero-grid" class="grid"></div>
+        </div>
+
+        <div class="arena-divider" aria-hidden="true">VS</div>
+
+        <div class="side-block enemy-side">
+          <div class="side-header">
+            <span class="side-badge enemy">相手エリア（3×5）</span>
+            <span class="side-note">右＝前衛（耐久↑）／左＝後衛（火力↑）</span>
+          </div>
+          <div id="enemy-grid" class="grid"></div>
+        </div>
+      </div>
 
       <!-- 選択中キャラの現在マス情報＆行動順 -->
       <div id="unit-info" class="unit-info"></div>
@@ -46,7 +64,10 @@
           <!-- 味方 -->
           <div class="status-card" data-unit="hero">
             <div class="status-card-title">
-              <span>味方</span>
+              <span class="card-unit-title">
+                <img src="images/hero.png" alt="" class="mini-avatar" onerror="this.style.display='none'" />
+                味方
+              </span>
               <span class="hp-fixed">HP: <strong id="hp-hero">1000</strong> / 1000（固定）</span>
             </div>
             <div class="field-grid">
@@ -73,10 +94,13 @@
             </div>
           </div>
 
-          <!-- 敵 -->
+          <!-- 相手 -->
           <div class="status-card" data-unit="enemy">
             <div class="status-card-title">
-              <span>敵</span>
+              <span class="card-unit-title">
+                <img src="images/enemy.png" alt="" class="mini-avatar" onerror="this.style.display='none'" />
+                相手
+              </span>
               <span class="hp-fixed">HP: <strong id="hp-enemy">1000</strong> / 1000（固定）</span>
             </div>
             <div class="field-grid">

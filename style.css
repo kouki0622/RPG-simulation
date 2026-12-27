@@ -11,7 +11,7 @@ body {
 }
 
 header {
-  max-width: 1160px;
+  max-width: 1260px;
   margin: 0 auto 16px;
 }
 
@@ -27,14 +27,14 @@ h1 {
 }
 
 .layout {
-  max-width: 1160px;
+  max-width: 1260px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: 1.65fr 1fr;
   gap: 16px;
 }
 
-@media (max-width: 880px) {
+@media (max-width: 980px) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -53,7 +53,7 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .unit-selector,
@@ -62,7 +62,7 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .btn {
@@ -72,7 +72,7 @@ h1 {
   background: #272e3a;
   color: #e6ebf2;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .btn:hover {
@@ -103,23 +103,95 @@ h1 {
 
 .btn.small {
   padding: 4px 8px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+}
+
+/* 対向 3x5 + 3x5（全体で6行相当の縦幅・対向構造） */
+.arena {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #151921;
+  border: 1px solid #2b3342;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.side-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #2c3545;
+}
+
+.side-block.hero-side {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.side-block.enemy-side {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.side-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.side-badge {
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.side-badge.hero {
+  background: #1d4ed8;
+  color: #eff6ff;
+}
+
+.side-badge.enemy {
+  background: #b91c1c;
+  color: #fef2f2;
+}
+
+.side-note {
+  font-size: 0.74rem;
+  color: #9aa4b2;
+}
+
+.arena-divider {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  color: #cbd5e1;
+  background: #232a37;
+  border-radius: 6px;
+  padding: 3px 0;
 }
 
 /* 5列 × 3行 */
 .grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .cell {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
+  min-height: 66px;
   background: #252b36;
   border: 2px solid #343d4d;
-  border-radius: 8px;
-  padding: 6px;
+  border-radius: 7px;
+  padding: 5px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -143,19 +215,21 @@ h1 {
 }
 
 .cell-coord {
-  font-size: 0.68rem;
-  color: #8b95a5;
+  font-size: 0.64rem;
+  color: #9aa4b2;
+  text-align: left;
 }
 
 .cell-mod {
-  font-size: 0.68rem;
-  line-height: 1.2;
+  font-size: 0.64rem;
+  line-height: 1.15;
   color: #cbd5e1;
+  text-align: left;
 }
 
 .unit-token {
   position: absolute;
-  inset: 16px 6px 22px;
+  inset: 14px 4px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -163,16 +237,21 @@ h1 {
 }
 
 .unit-token img {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 82%;
+  max-height: 92%;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 5px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.unit-token img.flip-x {
+  transform: scaleX(-1);
 }
 
 .unit-fallback {
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 0.78rem;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 0.74rem;
   font-weight: bold;
   color: #fff;
 }
@@ -191,7 +270,7 @@ h1 {
   padding: 10px 12px;
   background: #161a22;
   border-radius: 8px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: #cbd5e1;
   line-height: 1.5;
 }
@@ -246,6 +325,19 @@ h1 {
   font-weight: bold;
   margin-bottom: 10px;
   font-size: 0.92rem;
+}
+
+.card-unit-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-avatar {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 .hp-fixed {
@@ -304,7 +396,7 @@ h1 {
   list-style: none;
   margin: 0;
   padding: 0;
-  height: 560px;
+  height: 620px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -316,12 +408,12 @@ h1 {
   border-left: 3px solid #3b82f6;
   padding: 8px 10px;
   border-radius: 4px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   line-height: 1.4;
 }
 
 .log-item .log-time {
   color: #7c8798;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   margin-right: 6px;
 }
