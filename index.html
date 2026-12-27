@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPG バトルサンドボックス（自動進行・ロック対応）</title>
+  <title>RPG バトルサンドボックス（2秒1ターン・HPバー）</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>RPG バトルサンドボックス</h1>
-    <p class="subtitle">味方3×5・相手3×5の対向レイアウト／1秒1ターン自動進行・実行中ロック</p>
+    <p class="subtitle">味方3×5・相手3×5の対向レイアウト／2秒1ターン自動進行・HPバー表示</p>
   </header>
 
   <main class="layout">
@@ -75,6 +75,9 @@
               </span>
               <span class="hp-fixed">HP: <strong id="hp-hero">1000</strong> / 1000（固定）</span>
             </div>
+            <div class="card-hp-bar" aria-hidden="true">
+              <div id="hp-bar-hero" class="card-hp-fill hp-green"></div>
+            </div>
             <div class="field-grid">
               <label>
                 打撃攻撃
@@ -107,6 +110,9 @@
                 相手
               </span>
               <span class="hp-fixed">HP: <strong id="hp-enemy">1000</strong> / 1000（固定）</span>
+            </div>
+            <div class="card-hp-bar" aria-hidden="true">
+              <div id="hp-bar-enemy" class="card-hp-fill hp-green"></div>
             </div>
             <div class="field-grid">
               <label>

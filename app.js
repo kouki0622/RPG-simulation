@@ -3,7 +3,7 @@ const COLS = 5;
 const FIXED_MAX_HP = 1000;
 const BASE_DAMAGE_COEFF = 300;
 const DAMAGE_EXPONENT = 0.6;
-const TURN_INTERVAL_MS = 1000;
+const TURN_INTERVAL_MS = 2000;
 
 function getTileModifier(row, side) {
   const isHero = side === "hero";
@@ -43,6 +43,13 @@ function getTileModifier(row, side) {
     slashDefMod: 1.0,
     type: "",
   };
+}
+
+function getHpColorClass(hp, maxHp) {
+  const ratio = maxHp > 0 ? hp / maxHp : 0;
+  if (ratio >= 0.5) return "hp-green";
+  if (ratio >= 0.2) return "hp-yellow";
+  return "hp-red";
 }
 
 const initialUnits = {
@@ -159,6 +166,19 @@ function clearTurnTimer() {
   }
 }
 
+function updateCardHpBars() {
+  ["hero", "enemy"].forEach((id) => {
+    const u = units[id];
+    const pct = Math.max(0, Math.min(100, (u.hp / FIXED_MAX_HP) * 100));
+    const colorClass = getHpColorClass(u.hp, FIXED_MAX_HP);
+    const barEl = document.getElementById(`hp-bar-${id}`);
+    if (barEl) {
+      barEl.style.width = `${pct}%`;
+      barEl.className = `card-hp-fill ${colorClass}`;
+    }
+  });
+}
+
 function setLockState(locked) {
   boardPanelEl?.classList.toggle("is-locked", locked);
 
@@ -181,7 +201,7 @@ function setLockState(locked) {
 
   if (simBannerEl) {
     if (locked) {
-      simBannerEl.textContent = `シミュレーション実行中（${turnCount}ターン経過・1秒1ターン）：配置とステータスはロック中`;
+      simBannerEl.textContent = `シミュレーション実行中（${turnCount}ターン経過・2秒1ターン）：配置とステータスはロック中`;
       simBannerEl.classList.add("is-running");
     } else {
       simBannerEl.textContent = `待機中（${turnCount}ターン経過）：配置とステータスを編集できます`;
@@ -227,14 +247,14 @@ function executeOneTurn() {
 
     if (defender.hp === 0) {
       syncStatusInputs();
-      renderUnitInfo();
+      renderGrids();
       finishSimulation(`<strong>${attacker.name}の勝利！</strong>（${defender.name}のHPが0になりました／全${turnCount}ターン）`);
       return;
     }
   }
 
   syncStatusInputs();
-  renderUnitInfo();
+  renderGrids();
   setLockState(true);
 }
 
@@ -250,7 +270,7 @@ function startSimulation() {
   isRunning = true;
   setLockState(true);
   renderGrids();
-  addLog("シミュレーションを開始しました（1秒ごとに1ターン自動進行）。");
+  addLog("シミュレーションを開始しました（2秒ごとに1ターン自動進行）。");
 
   turnTimerId = window.setInterval(() => {
     executeOneTurn();
@@ -269,6 +289,7 @@ function syncStatusInputs() {
       input.value = u[key];
     });
   });
+  updateCardHpBars();
   renderTurnOrderInfo();
 }
 
@@ -336,6 +357,19 @@ function renderSideGrid(targetEl, side) {
       cell.appendChild(coord);
 
       if (unit.row === r && unit.col === c) {
+        const pct = Math.max(0, Math.min(100, (unit.hp / FIXED_MAX_HP) * 100));
+        const hpColorClass = getHpColorClass(unit.hp, FIXED_MAX_HP);
+
+        const hpWrap = document.createElement("div");
+        hpWrap.className = "unit-hp-wrap";
+        hpWrap.innerHTML = `
+          <div class="unit-hp-bar">
+            <div class="unit-hp-fill ${hpColorClass}" style="width: ${pct}%;"></div>
+          </div>
+          <div class="unit-hp-text">${unit.hp}</div>
+        `;
+        cell.appendChild(hpWrap);
+
         const token = document.createElement("div");
         token.className = "unit-token";
 
@@ -410,7 +444,7 @@ resetHpBtn.addEventListener("click", () => {
   units.enemy.hp = FIXED_MAX_HP;
   turnCount = 0;
   syncStatusInputs();
-  renderUnitInfo();
+  renderGrids();
   setLockState(false);
   addLog("味方・相手のHPを1000に戻し、ターン数をリセットしました。");
 });
@@ -463,4 +497,4 @@ bindStatusInputs();
 syncStatusInputs();
 setLockState(false);
 renderGrids();
-addLog("ステップ2（1秒1ターン自動進行・安全解除）を反映しました。");
+addLog("2秒1ターン進行と色分けHPバー（緑/黄/赤）を反映しました。");
