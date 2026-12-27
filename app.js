@@ -152,8 +152,15 @@ function cloneStats(unit) {
   };
 }
 
+function clearTurnTimer() {
+  if (turnTimerId !== null) {
+    window.clearInterval(turnTimerId);
+    turnTimerId = null;
+  }
+}
+
 function setLockState(locked) {
-  boardPanelEl.classList.toggle("is-locked", locked);
+  boardPanelEl?.classList.toggle("is-locked", locked);
 
   startSimBtn.disabled = locked;
   stopSimBtn.disabled = !locked;
@@ -167,23 +174,19 @@ function setLockState(locked) {
 
   ["hero", "enemy"].forEach((id) => {
     STAT_KEYS.forEach((key) => {
-      document.getElementById(`${key}-${id}`).disabled = locked;
+      const input = document.getElementById(`${key}-${id}`);
+      if (input) input.disabled = locked;
     });
   });
 
-  if (locked) {
-    simBannerEl.textContent = `シミュレーション実行中（1秒1ターン）：配置とステータスはロックされています`;
-    simBannerEl.classList.add("is-running");
-  } else {
-    simBannerEl.textContent = `待機中：配置とステータスを編集できます`;
-    simBannerEl.classList.remove("is-running");
-  }
-}
-
-function clearTurnTimer() {
-  if (turnTimerId !== null) {
-    window.clearInterval(turnTimerId);
-    turnTimerId = null;
+  if (simBannerEl) {
+    if (locked) {
+      simBannerEl.textContent = `シミュレーション実行中（${turnCount}ターン経過・1秒1ターン）：配置とステータスはロック中`;
+      simBannerEl.classList.add("is-running");
+    } else {
+      simBannerEl.textContent = `待機中（${turnCount}ターン経過）：配置とステータスを編集できます`;
+      simBannerEl.classList.remove("is-running");
+    }
   }
 }
 
@@ -191,12 +194,15 @@ function finishSimulation(reasonText) {
   clearTurnTimer();
   isRunning = false;
   setLockState(false);
+  renderGrids();
   if (reasonText) {
     addLog(reasonText);
   }
 }
 
 function executeOneTurn() {
+  if (!isRunning) return;
+
   if (units.hero.hp <= 0 || units.enemy.hp <= 0) {
     finishSimulation("戦闘終了：どちらかのHPが0になりました。");
     return;
@@ -220,16 +226,16 @@ function executeOneTurn() {
     );
 
     if (defender.hp === 0) {
-      addLog(`<strong>${attacker.name}の勝利！</strong>（${defender.name}のHPが0になりました）`);
       syncStatusInputs();
       renderUnitInfo();
-      finishSimulation();
+      finishSimulation(`<strong>${attacker.name}の勝利！</strong>（${defender.name}のHPが0になりました／全${turnCount}ターン）`);
       return;
     }
   }
 
   syncStatusInputs();
   renderUnitInfo();
+  setLockState(true);
 }
 
 function startSimulation() {
@@ -243,7 +249,8 @@ function startSimulation() {
   clearTurnTimer();
   isRunning = true;
   setLockState(true);
-  addLog("シミュレーションを開始しました（1秒ごとに1ターン進行・配置とステータスをロック）。");
+  renderGrids();
+  addLog("シミュレーションを開始しました（1秒ごとに1ターン自動進行）。");
 
   turnTimerId = window.setInterval(() => {
     executeOneTurn();
@@ -371,7 +378,6 @@ function setSelectedUnit(unitId) {
 }
 
 function moveUnitInSide(side, row, col) {
-  // シミュレーション開始前のみ配置変更を許可
   if (isRunning) {
     addLog("シミュレーション実行中は配置を変更できません。");
     return;
@@ -391,7 +397,7 @@ function moveUnitInSide(side, row, col) {
 
 startSimBtn.addEventListener("click", startSimulation);
 stopSimBtn.addEventListener("click", () => {
-  finishSimulation("シミュレーションを中断しました。");
+  finishSimulation(`シミュレーションを中断しました（${turnCount}ターン時点）。`);
 });
 
 document.querySelectorAll(".unit-selector .btn").forEach((btn) => {
@@ -405,6 +411,7 @@ resetHpBtn.addEventListener("click", () => {
   turnCount = 0;
   syncStatusInputs();
   renderUnitInfo();
+  setLockState(false);
   addLog("味方・相手のHPを1000に戻し、ターン数をリセットしました。");
 });
 
@@ -421,6 +428,7 @@ resetBtn.addEventListener("click", () => {
   });
   turnCount = 0;
   syncStatusInputs();
+  setLockState(false);
   addLog("盤面を初期配置にリセットしました（入力ステータスは維持）。");
   renderGrids();
 });
@@ -438,6 +446,7 @@ resetStatsBtn.addEventListener("click", () => {
   });
   turnCount = 0;
   syncStatusInputs();
+  setLockState(false);
   addLog("ステータス入力値を初期値に戻しました（HP 1000固定）。");
   renderGrids();
 });
@@ -448,8 +457,10 @@ document.getElementById("clear-log-btn").addEventListener("click", () => {
 
 window.addEventListener("beforeunload", clearTurnTimer);
 
+clearTurnTimer();
+isRunning = false;
 bindStatusInputs();
 syncStatusInputs();
 setLockState(false);
 renderGrids();
-addLog("自動進行（1秒1ターン）と実行中ロックを追加しました。");
+addLog("ステップ2（1秒1ターン自動進行・安全解除）を反映しました。");
