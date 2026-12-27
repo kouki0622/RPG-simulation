@@ -1,13 +1,121 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>RPG ダメージ計算サンドボックス</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPG バトルサンドボックス（5ステータス・行動順）</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>RPG ダメージ計算サンドボックス</h1>
-  <p>テスト表示OK！</p>
+  <header>
+    <h1>RPG バトルサンドボックス</h1>
+    <p class="subtitle">5列×3行のマス配置・打撃/斬撃ステータス設定（HP 1000固定）・行動順ログ</p>
+  </header>
+
+  <main class="layout">
+    <!-- 左：盤面・操作・ステータス設定 -->
+    <section class="panel board-panel">
+      <div class="controls">
+        <div class="unit-selector">
+          <span>移動するキャラ：</span>
+          <button id="select-hero" class="btn active" data-unit="hero">味方</button>
+          <button id="select-enemy" class="btn" data-unit="enemy">敵</button>
+        </div>
+        <div class="action-buttons">
+          <button id="step-turn-btn" class="btn primary">1ターン進める（式未設定）</button>
+          <button id="reset-hp-btn" class="btn secondary">HPを1000に戻す</button>
+          <button id="reset-btn" class="btn secondary">初期配置にリセット</button>
+        </div>
+      </div>
+
+      <!-- 5列×3行のグリッド -->
+      <div id="grid" class="grid"></div>
+
+      <!-- 選択中キャラの現在マス情報＆行動順 -->
+      <div id="unit-info" class="unit-info"></div>
+      <div id="turn-order-info" class="turn-order-info"></div>
+
+      <!-- ステータス設定（HPは1000固定、それ以外は手動入力） -->
+      <div class="status-section">
+        <div class="status-header">
+          <h2>ステータス設定（シミュレーション開始前）</h2>
+          <button id="reset-stats-btn" class="btn secondary small">入力値を初期値に戻す</button>
+        </div>
+
+        <div class="status-grid">
+          <!-- 味方 -->
+          <div class="status-card" data-unit="hero">
+            <div class="status-card-title">
+              <span>味方</span>
+              <span class="hp-fixed">HP: <strong id="hp-hero">1000</strong> / 1000（固定）</span>
+            </div>
+            <div class="field-grid">
+              <label>
+                打撃攻撃
+                <input type="number" id="strikeAtk-hero" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                打撃防御
+                <input type="number" id="strikeDef-hero" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                斬撃攻撃
+                <input type="number" id="slashAtk-hero" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                斬撃防御
+                <input type="number" id="slashDef-hero" min="0" max="9999" step="1" />
+              </label>
+              <label class="full-span">
+                素早さ
+                <input type="number" id="spd-hero" min="0" max="9999" step="1" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 敵 -->
+          <div class="status-card" data-unit="enemy">
+            <div class="status-card-title">
+              <span>敵</span>
+              <span class="hp-fixed">HP: <strong id="hp-enemy">1000</strong> / 1000（固定）</span>
+            </div>
+            <div class="field-grid">
+              <label>
+                打撃攻撃
+                <input type="number" id="strikeAtk-enemy" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                打撃防御
+                <input type="number" id="strikeDef-enemy" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                斬撃攻撃
+                <input type="number" id="slashAtk-enemy" min="0" max="9999" step="1" />
+              </label>
+              <label>
+                斬撃防御
+                <input type="number" id="slashDef-enemy" min="0" max="9999" step="1" />
+              </label>
+              <label class="full-span">
+                素早さ
+                <input type="number" id="spd-enemy" min="0" max="9999" step="1" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右：ログ -->
+    <section class="panel log-panel">
+      <div class="log-header">
+        <h2>戦闘・配置ログ</h2>
+        <button id="clear-log-btn" class="btn secondary small">ログ消去</button>
+      </div>
+      <ul id="log-list" class="log-list"></ul>
+    </section>
+  </main>
+
   <script src="app.js"></script>
 </body>
 </html>
