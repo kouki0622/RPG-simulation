@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPG バトルサンドボックス（対向3×5盤面・row補正）</title>
+  <title>RPG バトルサンドボックス（自動進行・ロック対応）</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>RPG バトルサンドボックス</h1>
-    <p class="subtitle">味方3×5・相手3×5の対向レイアウト（row基準の前衛/後衛補正）／打撃攻撃シミュレーション</p>
+    <p class="subtitle">味方3×5・相手3×5の対向レイアウト／1秒1ターン自動進行・実行中ロック</p>
   </header>
 
   <main class="layout">
@@ -22,10 +22,15 @@
           <button id="select-enemy" class="btn" data-unit="enemy">相手（enemy.png）</button>
         </div>
         <div class="action-buttons">
-          <button id="step-turn-btn" class="btn primary">1ターン進める</button>
+          <button id="start-sim-btn" class="btn primary">シミュレーション開始</button>
+          <button id="stop-sim-btn" class="btn secondary" disabled>中断</button>
           <button id="reset-hp-btn" class="btn secondary">HPを1000に戻す</button>
           <button id="reset-btn" class="btn secondary">初期配置にリセット</button>
         </div>
+      </div>
+
+      <div id="sim-status-banner" class="sim-status-banner" role="status">
+        待機中：配置とステータスを編集できます
       </div>
 
       <!-- 味方3×5 と 相手3×5 が向かい合うレイアウト -->

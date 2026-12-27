@@ -3,10 +3,8 @@ const COLS = 5;
 const FIXED_MAX_HP = 1000;
 const BASE_DAMAGE_COEFF = 300;
 const DAMAGE_EXPONENT = 0.6;
+const TURN_INTERVAL_MS = 1000;
 
-// row 基準の前衛・後衛判定
-// 味方側：row 2（下）= 前衛、row 0（上）= 後衛、row 1 = 中衛
-// 相手側：row 0（上）= 前衛、row 2（下）= 後衛、row 1 = 中衛
 function getTileModifier(row, side) {
   const isHero = side === "hero";
   const isFront = isHero ? row === ROWS - 1 : row === 0;
@@ -53,7 +51,7 @@ const initialUnits = {
     side: "hero",
     name: "味方",
     img: "images/hero.png",
-    row: 2, // 味方は下段が前衛
+    row: 2,
     col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
@@ -68,7 +66,7 @@ const initialUnits = {
     side: "enemy",
     name: "相手",
     img: "images/enemy.png",
-    row: 0, // 相手は上段が前衛
+    row: 0,
     col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
@@ -83,12 +81,22 @@ const initialUnits = {
 let units = structuredClone(initialUnits);
 let selectedUnitId = "hero";
 let turnCount = 0;
+let isRunning = false;
+let turnTimerId = null;
 
+const boardPanelEl = document.querySelector(".board-panel");
 const heroGridEl = document.getElementById("hero-grid");
 const enemyGridEl = document.getElementById("enemy-grid");
 const logListEl = document.getElementById("log-list");
 const unitInfoEl = document.getElementById("unit-info");
 const turnOrderInfoEl = document.getElementById("turn-order-info");
+const simBannerEl = document.getElementById("sim-status-banner");
+
+const startSimBtn = document.getElementById("start-sim-btn");
+const stopSimBtn = document.getElementById("stop-sim-btn");
+const resetHpBtn = document.getElementById("reset-hp-btn");
+const resetBtn = document.getElementById("reset-btn");
+const resetStatsBtn = document.getElementById("reset-stats-btn");
 
 const STAT_KEYS = ["strikeAtk", "strikeDef", "slashAtk", "slashDef", "spd"];
 const STAT_LABELS = {
@@ -114,7 +122,6 @@ function getTurnOrder() {
   });
 }
 
-// 今回は打撃攻撃のみを実行
 function calculateDamage(attacker, defender) {
   const attackerMod = getTileModifier(attacker.row, attacker.side);
   const defenderMod = getTileModifier(defender.row, defender.side);
@@ -124,8 +131,6 @@ function calculateDamage(attacker, defender) {
 
   const ratio = effectiveAtk / effectiveDef;
   const baseDamage = BASE_DAMAGE_COEFF * Math.pow(ratio, DAMAGE_EXPONENT);
-
-  // 防御補正は耐久倍率として被ダメ側に逆数適用（前衛1.1 -> 約0.909倍）
   const finalDamage = Math.max(1, Math.round(baseDamage / defenderMod.strikeDefMod));
 
   return {
@@ -145,6 +150,104 @@ function cloneStats(unit) {
     slashDef: unit.slashDef,
     spd: unit.spd,
   };
+}
+
+function setLockState(locked) {
+  boardPanelEl.classList.toggle("is-locked", locked);
+
+  startSimBtn.disabled = locked;
+  stopSimBtn.disabled = !locked;
+  resetHpBtn.disabled = locked;
+  resetBtn.disabled = locked;
+  resetStatsBtn.disabled = locked;
+
+  document.querySelectorAll(".unit-selector .btn").forEach((b) => {
+    b.disabled = locked;
+  });
+
+  ["hero", "enemy"].forEach((id) => {
+    STAT_KEYS.forEach((key) => {
+      document.getElementById(`${key}-${id}`).disabled = locked;
+    });
+  });
+
+  if (locked) {
+    simBannerEl.textContent = `シミュレーション実行中（1秒1ターン）：配置とステータスはロックされています`;
+    simBannerEl.classList.add("is-running");
+  } else {
+    simBannerEl.textContent = `待機中：配置とステータスを編集できます`;
+    simBannerEl.classList.remove("is-running");
+  }
+}
+
+function clearTurnTimer() {
+  if (turnTimerId !== null) {
+    window.clearInterval(turnTimerId);
+    turnTimerId = null;
+  }
+}
+
+function finishSimulation(reasonText) {
+  clearTurnTimer();
+  isRunning = false;
+  setLockState(false);
+  if (reasonText) {
+    addLog(reasonText);
+  }
+}
+
+function executeOneTurn() {
+  if (units.hero.hp <= 0 || units.enemy.hp <= 0) {
+    finishSimulation("戦闘終了：どちらかのHPが0になりました。");
+    return;
+  }
+
+  turnCount += 1;
+  const order = getTurnOrder();
+  addLog(`--- ターン ${turnCount} 開始（行動順：${order.map((u) => u.name).join(" → ")}） ---`);
+
+  for (const attacker of order) {
+    if (attacker.hp <= 0) continue;
+    const defender = attacker.side === "hero" ? units.enemy : units.hero;
+    if (defender.hp <= 0) continue;
+
+    const result = calculateDamage(attacker, defender);
+    defender.hp = Math.max(0, defender.hp - result.damage);
+
+    addLog(
+      `${attacker.name}の打撃攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
+      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.strikeAtkMod}・防${result.defenderMod.role}×${result.defenderMod.strikeDefMod}／残HP ${defender.hp}）`
+    );
+
+    if (defender.hp === 0) {
+      addLog(`<strong>${attacker.name}の勝利！</strong>（${defender.name}のHPが0になりました）`);
+      syncStatusInputs();
+      renderUnitInfo();
+      finishSimulation();
+      return;
+    }
+  }
+
+  syncStatusInputs();
+  renderUnitInfo();
+}
+
+function startSimulation() {
+  if (isRunning) return;
+
+  if (units.hero.hp <= 0 || units.enemy.hp <= 0) {
+    addLog("HPが0のキャラがいるため開始できません。「HPを1000に戻す」を押してから開始してください。");
+    return;
+  }
+
+  clearTurnTimer();
+  isRunning = true;
+  setLockState(true);
+  addLog("シミュレーションを開始しました（1秒ごとに1ターン進行・配置とステータスをロック）。");
+
+  turnTimerId = window.setInterval(() => {
+    executeOneTurn();
+  }, TURN_INTERVAL_MS);
 }
 
 function syncStatusInputs() {
@@ -167,6 +270,7 @@ function bindStatusInputs() {
     STAT_KEYS.forEach((key) => {
       const input = document.getElementById(`${key}-${id}`);
       input.addEventListener("change", () => {
+        if (isRunning) return;
         const parsed = Number.parseInt(input.value, 10);
         const value = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(9999, parsed));
         units[id][key] = value;
@@ -206,6 +310,7 @@ function renderSideGrid(targetEl, side) {
       cell.type = "button";
       const mod = getTileModifier(r, side);
       cell.className = `cell ${mod.type}`;
+      cell.disabled = isRunning;
 
       const coord = document.createElement("div");
       coord.className = "cell-coord";
@@ -257,6 +362,7 @@ function renderGrids() {
 }
 
 function setSelectedUnit(unitId) {
+  if (isRunning) return;
   selectedUnitId = unitId;
   document.querySelectorAll(".unit-selector .btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.unit === unitId);
@@ -265,6 +371,7 @@ function setSelectedUnit(unitId) {
 }
 
 function moveUnitInSide(side, row, col) {
+  if (isRunning) return;
   setSelectedUnit(side);
   const unit = units[side];
   if (unit.row === row && unit.col === col) return;
@@ -278,44 +385,17 @@ function moveUnitInSide(side, row, col) {
   renderGrids();
 }
 
-document.getElementById("step-turn-btn").addEventListener("click", () => {
-  if (units.hero.hp <= 0 || units.enemy.hp <= 0) {
-    addLog("どちらかのHPが0です。「HPを1000に戻す」でリセットしてから進めてください。");
-    return;
-  }
-
-  turnCount += 1;
-  const order = getTurnOrder();
-  addLog(`--- ターン ${turnCount} 開始（行動順：${order.map((u) => u.name).join(" → ")}） ---`);
-
-  for (const attacker of order) {
-    if (attacker.hp <= 0) continue;
-    const defender = attacker.side === "hero" ? units.enemy : units.hero;
-    if (defender.hp <= 0) continue;
-
-    const result = calculateDamage(attacker, defender);
-    defender.hp = Math.max(0, defender.hp - result.damage);
-
-    addLog(
-      `${attacker.name}の打撃攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
-      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.strikeAtkMod}・防${result.defenderMod.role}×${result.defenderMod.strikeDefMod}／残HP ${defender.hp}）`
-    );
-
-    if (defender.hp === 0) {
-      addLog(`${defender.name}のHPが0になりました！`);
-      break;
-    }
-  }
-
-  syncStatusInputs();
-  renderUnitInfo();
+startSimBtn.addEventListener("click", startSimulation);
+stopSimBtn.addEventListener("click", () => {
+  finishSimulation("シミュレーションを中断しました。");
 });
 
 document.querySelectorAll(".unit-selector .btn").forEach((btn) => {
   btn.addEventListener("click", () => setSelectedUnit(btn.dataset.unit));
 });
 
-document.getElementById("reset-hp-btn").addEventListener("click", () => {
+resetHpBtn.addEventListener("click", () => {
+  if (isRunning) return;
   units.hero.hp = FIXED_MAX_HP;
   units.enemy.hp = FIXED_MAX_HP;
   turnCount = 0;
@@ -324,7 +404,8 @@ document.getElementById("reset-hp-btn").addEventListener("click", () => {
   addLog("味方・相手のHPを1000に戻し、ターン数をリセットしました。");
 });
 
-document.getElementById("reset-btn").addEventListener("click", () => {
+resetBtn.addEventListener("click", () => {
+  if (isRunning) return;
   const saved = {
     hero: cloneStats(units.hero),
     enemy: cloneStats(units.enemy),
@@ -340,7 +421,8 @@ document.getElementById("reset-btn").addEventListener("click", () => {
   renderGrids();
 });
 
-document.getElementById("reset-stats-btn").addEventListener("click", () => {
+resetStatsBtn.addEventListener("click", () => {
+  if (isRunning) return;
   const savedPos = {
     hero: { row: units.hero.row, col: units.hero.col },
     enemy: { row: units.enemy.row, col: units.enemy.col },
@@ -360,7 +442,10 @@ document.getElementById("clear-log-btn").addEventListener("click", () => {
   logListEl.innerHTML = "";
 });
 
+window.addEventListener("beforeunload", clearTurnTimer);
+
 bindStatusInputs();
 syncStatusInputs();
+setLockState(false);
 renderGrids();
-addLog("row基準の前衛/後衛補正（1.1倍）と打撃攻撃のみのシミュレーションを反映しました。");
+addLog("自動進行（1秒1ターン）と実行中ロックを追加しました。");
