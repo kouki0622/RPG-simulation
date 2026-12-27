@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPG バトルサンドボックス（対向3×5盤面）</title>
+  <title>RPG バトルサンドボックス（対向3×5盤面・row補正）</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <h1>RPG バトルサンドボックス</h1>
-    <p class="subtitle">味方3×5・相手3×5の対向レイアウト（6×5相当）／打撃・斬撃ステータス／ログ出力</p>
+    <p class="subtitle">味方3×5・相手3×5の対向レイアウト（row基準の前衛/後衛補正）／打撃攻撃シミュレーション</p>
   </header>
 
   <main class="layout">
@@ -33,7 +33,7 @@
         <div class="side-block hero-side">
           <div class="side-header">
             <span class="side-badge hero">味方エリア（3×5）</span>
-            <span class="side-note">左＝前衛（耐久↑）／右＝後衛（火力↑）</span>
+            <span class="side-note">下段＝前衛（打防・斬防×1.1）／上段＝後衛（打攻・斬攻×1.1）</span>
           </div>
           <div id="hero-grid" class="grid"></div>
         </div>
@@ -43,7 +43,7 @@
         <div class="side-block enemy-side">
           <div class="side-header">
             <span class="side-badge enemy">相手エリア（3×5）</span>
-            <span class="side-note">右＝前衛（耐久↑）／左＝後衛（火力↑）</span>
+            <span class="side-note">上段＝前衛（打防・斬防×1.1）／下段＝後衛（打攻・斬攻×1.1）</span>
           </div>
           <div id="enemy-grid" class="grid"></div>
         </div>

@@ -4,37 +4,45 @@ const FIXED_MAX_HP = 1000;
 const BASE_DAMAGE_COEFF = 300;
 const DAMAGE_EXPONENT = 0.6;
 
-// 各陣営（3x5）内での前衛・後衛判定
-// 味方エリア：col 0〜1 が前衛（耐久↑）、col 3〜4 が後衛（火力↑）
-// 相手エリア：col 3〜4 が前衛（耐久↑）、col 0〜1 が後衛（火力↑）
-function getTileModifier(col, side) {
-  const distFromFront = side === "hero" ? col : COLS - 1 - col;
+// row 基準の前衛・後衛判定
+// 味方側：row 2（下）= 前衛、row 0（上）= 後衛、row 1 = 中衛
+// 相手側：row 0（上）= 前衛、row 2（下）= 後衛、row 1 = 中衛
+function getTileModifier(row, side) {
+  const isHero = side === "hero";
+  const isFront = isHero ? row === ROWS - 1 : row === 0;
+  const isBack = isHero ? row === 0 : row === ROWS - 1;
 
-  if (distFromFront <= 1) {
+  if (isFront) {
     return {
       role: "前衛",
-      label: "前衛：耐久×1.25 / 火力×0.85",
-      atk: 0.85,
-      def: 1.25,
+      label: "前衛：打防×1.1・斬防×1.1",
+      strikeAtkMod: 1.0,
+      slashAtkMod: 1.0,
+      strikeDefMod: 1.1,
+      slashDefMod: 1.1,
       type: "mod-def",
     };
   }
 
-  if (distFromFront >= 3) {
+  if (isBack) {
     return {
       role: "後衛",
-      label: "後衛：火力×1.25 / 耐久×0.85",
-      atk: 1.25,
-      def: 0.85,
+      label: "後衛：打攻×1.1・斬攻×1.1",
+      strikeAtkMod: 1.1,
+      slashAtkMod: 1.1,
+      strikeDefMod: 1.0,
+      slashDefMod: 1.0,
       type: "mod-atk",
     };
   }
 
   return {
-    role: "中央",
-    label: "中央：補正なし（×1.0）",
-    atk: 1.0,
-    def: 1.0,
+    role: "中衛",
+    label: "中衛：補正なし（×1.0）",
+    strikeAtkMod: 1.0,
+    slashAtkMod: 1.0,
+    strikeDefMod: 1.0,
+    slashDefMod: 1.0,
     type: "",
   };
 }
@@ -45,8 +53,8 @@ const initialUnits = {
     side: "hero",
     name: "味方",
     img: "images/hero.png",
-    row: 1,
-    col: 1,
+    row: 2, // 味方は下段が前衛
+    col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
     strikeAtk: 120,
@@ -60,8 +68,8 @@ const initialUnits = {
     side: "enemy",
     name: "相手",
     img: "images/enemy.png",
-    row: 1,
-    col: 3,
+    row: 0, // 相手は上段が前衛
+    col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
     strikeAtk: 115,
@@ -106,27 +114,24 @@ function getTurnOrder() {
   });
 }
 
-function calculateDamage(attacker, defender, attackType) {
-  const isStrike = attackType === "打撃";
-  const atkStat = isStrike ? attacker.strikeAtk : attacker.slashAtk;
-  const defStat = Math.max(1, isStrike ? defender.strikeDef : defender.slashDef);
+// 今回は打撃攻撃のみを実行
+function calculateDamage(attacker, defender) {
+  const attackerMod = getTileModifier(attacker.row, attacker.side);
+  const defenderMod = getTileModifier(defender.row, defender.side);
 
-  const attackerMod = getTileModifier(attacker.col, attacker.side);
-  const defenderMod = getTileModifier(defender.col, defender.side);
+  const effectiveAtk = attacker.strikeAtk * attackerMod.strikeAtkMod;
+  const effectiveDef = Math.max(1, defender.strikeDef * defenderMod.strikeDefMod);
 
-  const ratio = atkStat / defStat;
+  const ratio = effectiveAtk / effectiveDef;
   const baseDamage = BASE_DAMAGE_COEFF * Math.pow(ratio, DAMAGE_EXPONENT);
 
-  const finalDamage = Math.max(
-    1,
-    Math.round(baseDamage * attackerMod.atk * (1 / defenderMod.def))
-  );
+  // 防御補正は耐久倍率として被ダメ側に逆数適用（前衛1.1 -> 約0.909倍）
+  const finalDamage = Math.max(1, Math.round(baseDamage / defenderMod.strikeDefMod));
 
   return {
     damage: finalDamage,
     baseDamage: Math.round(baseDamage * 10) / 10,
     ratio: Math.round(ratio * 100) / 100,
-    attackType,
     attackerMod,
     defenderMod,
   };
@@ -185,7 +190,7 @@ function renderTurnOrderInfo() {
 
 function renderUnitInfo() {
   const u = units[selectedUnitId];
-  const mod = getTileModifier(u.col, u.side);
+  const mod = getTileModifier(u.row, u.side);
   unitInfoEl.textContent =
     `選択中：${u.name}（HP ${u.hp}/${FIXED_MAX_HP}・打攻${u.strikeAtk}/打防${u.strikeDef}/斬攻${u.slashAtk}/斬防${u.slashDef}/速${u.spd}） ／ ` +
     `位置：${u.name}エリア (${u.row + 1}行, ${u.col + 1}列) ／ ${mod.label}`;
@@ -199,7 +204,7 @@ function renderSideGrid(targetEl, side) {
     for (let c = 0; c < COLS; c++) {
       const cell = document.createElement("button");
       cell.type = "button";
-      const mod = getTileModifier(c, side);
+      const mod = getTileModifier(r, side);
       cell.className = `cell ${mod.type}`;
 
       const coord = document.createElement("div");
@@ -208,7 +213,13 @@ function renderSideGrid(targetEl, side) {
 
       const modLabel = document.createElement("div");
       modLabel.className = "cell-mod";
-      modLabel.textContent = `攻×${mod.atk} / 防×${mod.def}`;
+      if (mod.role === "前衛") {
+        modLabel.textContent = `防×${mod.strikeDefMod}`;
+      } else if (mod.role === "後衛") {
+        modLabel.textContent = `攻×${mod.strikeAtkMod}`;
+      } else {
+        modLabel.textContent = "補正なし";
+      }
 
       cell.appendChild(coord);
 
@@ -223,6 +234,7 @@ function renderSideGrid(targetEl, side) {
           img.classList.add("flip-x");
         }
         img.onerror = () => {
+          console.error("画像読み込み失敗:", img.src);
           token.innerHTML = `<span class="unit-fallback ${unit.id}">${unit.name}</span>`;
         };
 
@@ -260,7 +272,7 @@ function moveUnitInSide(side, row, col) {
   const prev = `(${unit.row + 1}, ${unit.col + 1})`;
   unit.row = row;
   unit.col = col;
-  const mod = getTileModifier(col, side);
+  const mod = getTileModifier(row, side);
 
   addLog(`${unit.name}が自陣 ${prev} → (${row + 1}, ${col + 1}) に移動［${mod.label}］`);
   renderGrids();
@@ -281,13 +293,12 @@ document.getElementById("step-turn-btn").addEventListener("click", () => {
     const defender = attacker.side === "hero" ? units.enemy : units.hero;
     if (defender.hp <= 0) continue;
 
-    const attackType = attacker.strikeAtk >= attacker.slashAtk ? "打撃" : "斬撃";
-    const result = calculateDamage(attacker, defender, attackType);
+    const result = calculateDamage(attacker, defender);
     defender.hp = Math.max(0, defender.hp - result.damage);
 
     addLog(
-      `${attacker.name}の${attackType}攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
-      `（基礎${result.baseDamage}・比${result.ratio}・攻×${result.attackerMod.atk}・防×${result.defenderMod.def}／残HP ${defender.hp}）`
+      `${attacker.name}の打撃攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
+      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.strikeAtkMod}・防${result.defenderMod.role}×${result.defenderMod.strikeDefMod}／残HP ${defender.hp}）`
     );
 
     if (defender.hp === 0) {
@@ -352,4 +363,4 @@ document.getElementById("clear-log-btn").addEventListener("click", () => {
 bindStatusInputs();
 syncStatusInputs();
 renderGrids();
-addLog("対向3×5（味方・相手）盤面と hero.png / enemy.png 表示を反映しました。");
+addLog("row基準の前衛/後衛補正（1.1倍）と打撃攻撃のみのシミュレーションを反映しました。");
