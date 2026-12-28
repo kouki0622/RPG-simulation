@@ -38,7 +38,7 @@
         <div class="side-block hero-side">
           <div class="side-header">
             <span class="side-badge hero">味方エリア（3×5）</span>
-            <span class="side-note">下段＝前衛（打防・斬防×1.1）／上段＝後衛（打攻・斬攻×1.1）</span>
+            <span class="side-note">下段＝前衛（物防・特防×1.1）／上段＝後衛（物攻・特攻×1.1）</span>
           </div>
           <div id="hero-grid" class="grid"></div>
         </div>
@@ -48,7 +48,7 @@
         <div class="side-block enemy-side">
           <div class="side-header">
             <span class="side-badge enemy">相手エリア（3×5）</span>
-            <span class="side-note">上段＝前衛（打防・斬防×1.1）／下段＝後衛（打攻・斬攻×1.1）</span>
+            <span class="side-note">上段＝前衛（物防・特防×1.1）／下段＝後衛（物攻・特攻×1.1）</span>
           </div>
           <div id="enemy-grid" class="grid"></div>
         </div>
@@ -80,20 +80,20 @@
             </div>
             <div class="field-grid">
               <label>
-                打撃攻撃
-                <input type="number" id="strikeAtk-hero" min="0" max="9999" step="1" />
+                物理攻撃
+                <input type="number" id="physAtk-hero" min="0" max="9999" step="1" />
               </label>
               <label>
-                打撃防御
-                <input type="number" id="strikeDef-hero" min="0" max="9999" step="1" />
+                物理防御
+                <input type="number" id="physDef-hero" min="0" max="9999" step="1" />
               </label>
               <label>
-                斬撃攻撃
-                <input type="number" id="slashAtk-hero" min="0" max="9999" step="1" />
+                特殊攻撃
+                <input type="number" id="specAtk-hero" min="0" max="9999" step="1" />
               </label>
               <label>
-                斬撃防御
-                <input type="number" id="slashDef-hero" min="0" max="9999" step="1" />
+                特殊防御
+                <input type="number" id="specDef-hero" min="0" max="9999" step="1" />
               </label>
               <label class="full-span">
                 素早さ
@@ -116,20 +116,20 @@
             </div>
             <div class="field-grid">
               <label>
-                打撃攻撃
-                <input type="number" id="strikeAtk-enemy" min="0" max="9999" step="1" />
+                物理攻撃
+                <input type="number" id="physAtk-enemy" min="0" max="9999" step="1" />
               </label>
               <label>
-                打撃防御
-                <input type="number" id="strikeDef-enemy" min="0" max="9999" step="1" />
+                物理防御
+                <input type="number" id="physDef-enemy" min="0" max="9999" step="1" />
               </label>
               <label>
-                斬撃攻撃
-                <input type="number" id="slashAtk-enemy" min="0" max="9999" step="1" />
+                特殊攻撃
+                <input type="number" id="specAtk-enemy" min="0" max="9999" step="1" />
               </label>
               <label>
-                斬撃防御
-                <input type="number" id="slashDef-enemy" min="0" max="9999" step="1" />
+                特殊防御
+                <input type="number" id="specDef-enemy" min="0" max="9999" step="1" />
               </label>
               <label class="full-span">
                 素早さ

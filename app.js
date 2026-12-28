@@ -13,11 +13,11 @@ function getTileModifier(row, side) {
   if (isFront) {
     return {
       role: "前衛",
-      label: "前衛：打防×1.1・斬防×1.1",
-      strikeAtkMod: 1.0,
-      slashAtkMod: 1.0,
-      strikeDefMod: 1.1,
-      slashDefMod: 1.1,
+      label: "前衛：物防×1.1・特防×1.1",
+      physAtkMod: 1.0,
+      specAtkMod: 1.0,
+      physDefMod: 1.1,
+      specDefMod: 1.1,
       type: "mod-def",
     };
   }
@@ -25,11 +25,11 @@ function getTileModifier(row, side) {
   if (isBack) {
     return {
       role: "後衛",
-      label: "後衛：打攻×1.1・斬攻×1.1",
-      strikeAtkMod: 1.1,
-      slashAtkMod: 1.1,
-      strikeDefMod: 1.0,
-      slashDefMod: 1.0,
+      label: "後衛：物攻×1.1・特攻×1.1",
+      physAtkMod: 1.1,
+      specAtkMod: 1.1,
+      physDefMod: 1.0,
+      specDefMod: 1.0,
       type: "mod-atk",
     };
   }
@@ -37,10 +37,10 @@ function getTileModifier(row, side) {
   return {
     role: "中衛",
     label: "中衛：補正なし（×1.0）",
-    strikeAtkMod: 1.0,
-    slashAtkMod: 1.0,
-    strikeDefMod: 1.0,
-    slashDefMod: 1.0,
+    physAtkMod: 1.0,
+    specAtkMod: 1.0,
+    physDefMod: 1.0,
+    specDefMod: 1.0,
     type: "",
   };
 }
@@ -62,10 +62,10 @@ const initialUnits = {
     col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
-    strikeAtk: 120,
-    strikeDef: 100,
-    slashAtk: 110,
-    slashDef: 100,
+    physAtk: 120,
+    physDef: 100,
+    specAtk: 110,
+    specDef: 100,
     spd: 105,
   },
   enemy: {
@@ -77,10 +77,10 @@ const initialUnits = {
     col: 2,
     maxHp: FIXED_MAX_HP,
     hp: FIXED_MAX_HP,
-    strikeAtk: 115,
-    strikeDef: 100,
-    slashAtk: 120,
-    slashDef: 95,
+    physAtk: 115,
+    physDef: 100,
+    specAtk: 120,
+    specDef: 95,
     spd: 95,
   },
 };
@@ -105,12 +105,12 @@ const resetHpBtn = document.getElementById("reset-hp-btn");
 const resetBtn = document.getElementById("reset-btn");
 const resetStatsBtn = document.getElementById("reset-stats-btn");
 
-const STAT_KEYS = ["strikeAtk", "strikeDef", "slashAtk", "slashDef", "spd"];
+const STAT_KEYS = ["physAtk", "physDef", "specAtk", "specDef", "spd"];
 const STAT_LABELS = {
-  strikeAtk: "打撃攻撃",
-  strikeDef: "打撃防御",
-  slashAtk: "斬撃攻撃",
-  slashDef: "斬撃防御",
+  physAtk: "物理攻撃",
+  physDef: "物理防御",
+  specAtk: "特殊攻撃",
+  specDef: "特殊防御",
   spd: "素早さ",
 };
 
@@ -129,16 +129,17 @@ function getTurnOrder() {
   });
 }
 
+// 現在のシミュレーションでは物理攻撃のみを実行
 function calculateDamage(attacker, defender) {
   const attackerMod = getTileModifier(attacker.row, attacker.side);
   const defenderMod = getTileModifier(defender.row, defender.side);
 
-  const effectiveAtk = attacker.strikeAtk * attackerMod.strikeAtkMod;
-  const effectiveDef = Math.max(1, defender.strikeDef * defenderMod.strikeDefMod);
+  const effectiveAtk = attacker.physAtk * attackerMod.physAtkMod;
+  const effectiveDef = Math.max(1, defender.physDef * defenderMod.physDefMod);
 
   const ratio = effectiveAtk / effectiveDef;
   const baseDamage = BASE_DAMAGE_COEFF * Math.pow(ratio, DAMAGE_EXPONENT);
-  const finalDamage = Math.max(1, Math.round(baseDamage / defenderMod.strikeDefMod));
+  const finalDamage = Math.max(1, Math.round(baseDamage / defenderMod.physDefMod));
 
   return {
     damage: finalDamage,
@@ -151,10 +152,10 @@ function calculateDamage(attacker, defender) {
 
 function cloneStats(unit) {
   return {
-    strikeAtk: unit.strikeAtk,
-    strikeDef: unit.strikeDef,
-    slashAtk: unit.slashAtk,
-    slashDef: unit.slashDef,
+    physAtk: unit.physAtk,
+    physDef: unit.physDef,
+    specAtk: unit.specAtk,
+    specDef: unit.specDef,
     spd: unit.spd,
   };
 }
@@ -241,8 +242,8 @@ function executeOneTurn() {
     defender.hp = Math.max(0, defender.hp - result.damage);
 
     addLog(
-      `${attacker.name}の打撃攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
-      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.strikeAtkMod}・防${result.defenderMod.role}×${result.defenderMod.strikeDefMod}／残HP ${defender.hp}）`
+      `${attacker.name}の物理攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
+      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.physAtkMod}・防${result.defenderMod.role}×${result.defenderMod.physDefMod}／残HP ${defender.hp}）`
     );
 
     if (defender.hp === 0) {
@@ -324,7 +325,7 @@ function renderUnitInfo() {
   const u = units[selectedUnitId];
   const mod = getTileModifier(u.row, u.side);
   unitInfoEl.textContent =
-    `選択中：${u.name}（HP ${u.hp}/${FIXED_MAX_HP}・打攻${u.strikeAtk}/打防${u.strikeDef}/斬攻${u.slashAtk}/斬防${u.slashDef}/速${u.spd}） ／ ` +
+    `選択中：${u.name}（HP ${u.hp}/${FIXED_MAX_HP}・物攻${u.physAtk}/物防${u.physDef}/特攻${u.specAtk}/特防${u.specDef}/速${u.spd}） ／ ` +
     `位置：${u.name}エリア (${u.row + 1}行, ${u.col + 1}列) ／ ${mod.label}`;
 }
 
@@ -347,9 +348,9 @@ function renderSideGrid(targetEl, side) {
       const modLabel = document.createElement("div");
       modLabel.className = "cell-mod";
       if (mod.role === "前衛") {
-        modLabel.textContent = `防×${mod.strikeDefMod}`;
+        modLabel.textContent = `防×${mod.physDefMod}`;
       } else if (mod.role === "後衛") {
-        modLabel.textContent = `攻×${mod.strikeAtkMod}`;
+        modLabel.textContent = `攻×${mod.physAtkMod}`;
       } else {
         modLabel.textContent = "補正なし";
       }
@@ -497,4 +498,4 @@ bindStatusInputs();
 syncStatusInputs();
 setLockState(false);
 renderGrids();
-addLog("2秒1ターン進行と色分けHPバー（緑/黄/赤）を反映しました。");
+addLog("打撃→物理、斬撃→特殊への名称・ステータス更新を反映しました。");
