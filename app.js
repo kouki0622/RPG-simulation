@@ -129,24 +129,47 @@ function getTurnOrder() {
   });
 }
 
-// 現在のシミュレーションでは物理攻撃のみを実行
-function calculateDamage(attacker, defender) {
+function calculateDamageByType(attacker, defender, attackType) {
+  const isPhysical = attackType === "physical";
   const attackerMod = getTileModifier(attacker.row, attacker.side);
   const defenderMod = getTileModifier(defender.row, defender.side);
 
-  const effectiveAtk = attacker.physAtk * attackerMod.physAtkMod;
-  const effectiveDef = Math.max(1, defender.physDef * defenderMod.physDefMod);
+  const rawAtk = isPhysical ? attacker.physAtk : attacker.specAtk;
+  const rawDef = isPhysical ? defender.physDef : defender.specDef;
+  const atkMod = isPhysical ? attackerMod.physAtkMod : attackerMod.specAtkMod;
+  const defMod = isPhysical ? defenderMod.physDefMod : defenderMod.specDefMod;
+
+  const effectiveAtk = rawAtk * atkMod;
+  const effectiveDef = Math.max(1, rawDef * defMod);
 
   const ratio = effectiveAtk / effectiveDef;
   const baseDamage = BASE_DAMAGE_COEFF * Math.pow(ratio, DAMAGE_EXPONENT);
-  const finalDamage = Math.max(1, Math.round(baseDamage / defenderMod.physDefMod));
+  const finalDamage = Math.max(1, Math.round(baseDamage / defMod));
 
   return {
+    type: attackType,
+    label: isPhysical ? "物理攻撃" : "特殊攻撃",
     damage: finalDamage,
     baseDamage: Math.round(baseDamage * 10) / 10,
     ratio: Math.round(ratio * 100) / 100,
+    atkMod,
+    defMod,
     attackerMod,
     defenderMod,
+  };
+}
+
+function selectBestAttack(attacker, defender) {
+  const physical = calculateDamageByType(attacker, defender, "physical");
+  const special = calculateDamageByType(attacker, defender, "special");
+
+  // 同値の場合は物理攻撃を優先（特殊優先にしたい場合は > を >= に変更）
+  const chosen = special.damage > physical.damage ? special : physical;
+
+  return {
+    chosen,
+    physical,
+    special,
   };
 }
 
@@ -238,12 +261,12 @@ function executeOneTurn() {
     const defender = attacker.side === "hero" ? units.enemy : units.hero;
     if (defender.hp <= 0) continue;
 
-    const result = calculateDamage(attacker, defender);
-    defender.hp = Math.max(0, defender.hp - result.damage);
+    const { chosen, physical, special } = selectBestAttack(attacker, defender);
+    defender.hp = Math.max(0, defender.hp - chosen.damage);
 
     addLog(
-      `${attacker.name}の物理攻撃 → ${defender.name}に <strong>${result.damage}</strong> ダメージ` +
-      `（基礎${result.baseDamage}・比${result.ratio}・攻${result.attackerMod.role}×${result.attackerMod.physAtkMod}・防${result.defenderMod.role}×${result.defenderMod.physDefMod}／残HP ${defender.hp}）`
+      `${attacker.name}の<strong>${chosen.label}</strong> → ${defender.name}に <strong>${chosen.damage}</strong> ダメージ` +
+      `（物:${physical.damage} / 特:${special.damage}・攻${chosen.attackerMod.role}×${chosen.atkMod}・防${chosen.defenderMod.role}×${chosen.defMod}／残HP ${defender.hp}）`
     );
 
     if (defender.hp === 0) {
@@ -271,7 +294,7 @@ function startSimulation() {
   isRunning = true;
   setLockState(true);
   renderGrids();
-  addLog("シミュレーションを開始しました（2秒ごとに1ターン自動進行）。");
+  addLog("シミュレーションを開始しました（2秒ごとに1ターン自動進行・高打点技を自動選択）。");
 
   turnTimerId = window.setInterval(() => {
     executeOneTurn();
@@ -498,4 +521,4 @@ bindStatusInputs();
 syncStatusInputs();
 setLockState(false);
 renderGrids();
-addLog("打撃→物理、斬撃→特殊への名称・ステータス更新を反映しました。");
+addLog("物理・特殊のダメージ比較による自動攻撃選択を反映しました。");
